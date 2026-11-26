@@ -1,0 +1,59 @@
+@model Animal
+
+@{
+    var foto = Formatadores.CaminhoFoto(Model.NomeArquivoImagem);
+    var temperamentos = Model.AnimaisTemperamentos
+        .Where(at => at.Temperamento is { Ativo: true })
+        .Select(at => at.Temperamento!.Nome)
+        .Take(3)
+        .ToList();
+}
+
+<article class="pet-card">
+    <a asp-controller="Animais" asp-action="Detalhes" asp-route-id="@Model.Id"
+       class="pet-card__imagem"
+       aria-label="Ver detalhes de @Model.Nome">
+
+        @if (foto != null)
+        {
+            <img src="@Url.Content("~" + foto)" alt="Foto de @Model.Nome" loading="lazy" />
+        }
+        else
+        {
+            <span class="sem-foto" aria-hidden="true">🐾</span>
+        }
+
+        <span class="pet-card__especie">@(Model.Especie?.Nome ?? "Pet")</span>
+        <span class="pet-card__idade">@Formatadores.Idade(Model.IdadeAproximadaMeses)</span>
+    </a>
+
+    <div class="pet-card__corpo">
+        <h3 class="pet-card__nome">
+            <a asp-controller="Animais" asp-action="Detalhes" asp-route-id="@Model.Id">@Model.Nome</a>
+        </h3>
+
+        <p class="pet-card__raca">
+            @(string.IsNullOrWhiteSpace(Model.Raca) ? "Sem raça definida" : Model.Raca)
+        </p>
+
+        <p class="pet-card__local">📍 @Formatadores.Local(Model.Cidade)</p>
+
+        @if (temperamentos.Count > 0)
+        {
+            <ul class="chips">
+                @foreach (var nome in temperamentos)
+                {
+                    <li>@nome</li>
+                }
+            </ul>
+        }
+
+        <ul class="pet-card__saude">
+            <li class="@(Model.Vacinado ? "sim" : "nao")">@(Model.Vacinado ? "✔ Vacinado" : "✖ Não vacinado")</li>
+            <li class="@(Model.Castrado ? "sim" : "nao")">@(Model.Castrado ? "✔ Castrado" : "✖ Não castrado")</li>
+        </ul>
+
+        <a asp-controller="Animais" asp-action="Detalhes" asp-route-id="@Model.Id"
+           class="btn btn-roxo btn-bloco pet-card__botao">Ver detalhes</a>
+    </div>
+</article>

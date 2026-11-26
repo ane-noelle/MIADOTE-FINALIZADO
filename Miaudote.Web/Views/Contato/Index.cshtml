@@ -1,0 +1,98 @@
+@model MensagemContato
+
+@{
+    ViewData["Title"] = "Contato";
+}
+
+<div class="container">
+    <section class="intro">
+        <div class="intro__texto">
+            <h1>Fale com <span>a gente!</span></h1>
+
+            <p>
+                Estamos aqui para tirar dúvidas, ouvir sugestões ou ajudar no que for preciso.
+            </p>
+        </div>
+
+        <div class="intro__imagem">
+            <img src="~/imagens/contato.jpg" alt="Cachorro e gato na página de contato" />
+        </div>
+    </section>
+
+    <section class="contato-conteudo">
+        <aside class="contato-canais">
+            <h2>Outros canais</h2>
+
+            <div class="contato-canal">
+                <span class="contato-canal__icone" aria-hidden="true">✉</span>
+                <div>
+                    <h3>E-mail</h3>
+                    <p>contato@miaudote.com.br</p>
+                </div>
+            </div>
+
+            <div class="contato-canal">
+                <span class="contato-canal__icone" aria-hidden="true">☎</span>
+                <div>
+                    <h3>Telefone / WhatsApp</h3>
+                    <p>Canal demonstrativo do projeto.</p>
+                </div>
+            </div>
+
+            <p class="contato-canais__nota">
+                Você também pode entrar em contato preenchendo o formulário ao lado.
+            </p>
+        </aside>
+
+        <div class="cartao-formulario cartao-formulario--contato">
+            <h2>Envie sua mensagem</h2>
+
+            <form asp-controller="Contato" asp-action="Index" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="validacao-resumo" role="alert"></div>
+
+                <div class="campo-linha">
+                    <div class="campo">
+                        <label asp-for="Nome">Nome completo</label>
+                        <input asp-for="Nome" placeholder="Seu nome" maxlength="150" autocomplete="name" />
+                        <span asp-validation-for="Nome" class="campo__erro"></span>
+                    </div>
+
+                    <div class="campo">
+                        <label asp-for="Email">E-mail</label>
+                        <input asp-for="Email" type="email" placeholder="Seu e-mail" maxlength="254" autocomplete="email" />
+                        <span asp-validation-for="Email" class="campo__erro"></span>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label asp-for="Assunto">Assunto</label>
+                    <input asp-for="Assunto" placeholder="Sobre o que deseja falar?" maxlength="150" />
+                    <span asp-validation-for="Assunto" class="campo__erro"></span>
+                </div>
+
+                <div class="campo">
+                    <label asp-for="Mensagem">Mensagem</label>
+                    <textarea asp-for="Mensagem" rows="5" maxlength="2000" placeholder="Escreva sua mensagem"></textarea>
+                    <span asp-validation-for="Mensagem" class="campo__erro"></span>
+                </div>
+
+                <div class="formulario__acoes">
+                    <button type="submit" class="btn btn-rosa btn-grande">Enviar mensagem</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="faixa-final faixa-final--lilas">
+        <h2>Juntos por mais amor e adoção!</h2>
+        <p>Sua mensagem contribui com o projeto MIAUDOTE.</p>
+
+        <div class="faixa-final__botoes">
+            <a asp-controller="Animais" asp-action="Index" class="btn btn-rosa btn-grande">Ver animais disponíveis</a>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

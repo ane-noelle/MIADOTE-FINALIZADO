@@ -1,0 +1,55 @@
+@model FiltroAnimaisViewModel
+
+<form asp-controller="Animais" asp-action="Index" method="get"
+      class="filtros" id="filtros-pets" aria-label="Filtros de animais">
+
+    <div class="filtros__campo filtros__campo--busca">
+        <label for="filtro-busca">Buscar</label>
+        <input type="search" id="filtro-busca" name="busca" value="@Model.Busca"
+               placeholder="Nome, raça ou palavra-chave" maxlength="100" />
+    </div>
+
+    <div class="filtros__campo">
+        <label for="filtro-cidade">Cidade</label>
+        <select id="filtro-cidade" name="cidadeId">
+            <option value="">Todas as cidades</option>
+            @foreach (var cidade in Model.Cidades)
+            {
+                <option value="@cidade.Id" selected="@(Model.CidadeId == cidade.Id)">
+                    @cidade.Nome - @cidade.Uf
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="filtros__campo">
+        <label for="filtro-especie">Espécie</label>
+        <select id="filtro-especie" name="especieId">
+            <option value="">Todas as espécies</option>
+            @foreach (var especie in Model.Especies)
+            {
+                <option value="@especie.Id" selected="@(Model.EspecieId == especie.Id)">@especie.Nome</option>
+            }
+        </select>
+    </div>
+
+    <div class="filtros__campo">
+        <label for="filtro-porte">Porte</label>
+        <select id="filtro-porte" name="porte">
+            <option value="">Todos os portes</option>
+            @foreach (var porte in Opcoes.Portes(Model.Porte))
+            {
+                <option value="@porte.Value" selected="@porte.Selected">@porte.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="filtros__acoes">
+        <button type="submit" class="btn btn-roxo">Buscar pets</button>
+
+        @if (Model.TemFiltro)
+        {
+            <a asp-controller="Animais" asp-action="Index" class="btn btn-contorno">Limpar</a>
+        }
+    </div>
+</form>

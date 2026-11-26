@@ -1,0 +1,94 @@
+@model AdminMensagensViewModel
+
+@{
+    ViewData["Title"] = "Mensagens";
+    Layout = "_AdminLayout";
+
+    var total = Model.TotalPendentes + Model.TotalRespondidas;
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Mensagens de contato</h1>
+        <p>Mensagens enviadas pelo formulário do site.</p>
+    </div>
+</header>
+
+<nav class="abas" aria-label="Filtrar mensagens">
+    <a asp-action="Mensagens" asp-route-filtro="todas"
+       class="@(Model.Filtro == "todas" ? "ativo" : "")">Todas <span>@total</span></a>
+
+    <a asp-action="Mensagens" asp-route-filtro="pendentes"
+       class="@(Model.Filtro == "pendentes" ? "ativo" : "")">Pendentes <span>@Model.TotalPendentes</span></a>
+
+    <a asp-action="Mensagens" asp-route-filtro="respondidas"
+       class="@(Model.Filtro == "respondidas" ? "ativo" : "")">Respondidas <span>@Model.TotalRespondidas</span></a>
+</nav>
+
+@if (Model.Mensagens.Count == 0)
+{
+    <div class="vazio">
+        <span class="vazio__icone" aria-hidden="true">✉</span>
+        <h3>Nenhuma mensagem aqui</h3>
+        <p>
+            @(Model.Filtro == "pendentes"
+                ? "Todas as mensagens já foram respondidas. 🎉"
+                : "As mensagens enviadas pelo site aparecerão nesta lista.")
+        </p>
+    </div>
+}
+else
+{
+    <div class="mensagens">
+        @foreach (var m in Model.Mensagens)
+        {
+            var assuntoResposta = Uri.EscapeDataString("Re: " + m.Assunto);
+
+            <article class="mensagem @(m.Respondida ? "" : "mensagem--nova")">
+                <header class="mensagem__cabecalho">
+                    <div>
+                        <h2>@m.Assunto</h2>
+                        <p>
+                            <strong>@m.Nome</strong> ·
+                            <a href="mailto:@m.Email">@m.Email</a>
+                        </p>
+                    </div>
+
+                    <div class="mensagem__meta">
+                        <span class="selo @(m.Respondida ? "selo-ok" : "selo-alerta")">
+                            @(m.Respondida ? "Respondida" : "Pendente")
+                        </span>
+                        <time datetime="@m.DataEnvio.ToString("s")">@m.DataEnvio.ToString("dd/MM/yyyy HH:mm")</time>
+                    </div>
+                </header>
+
+                <p class="mensagem__texto">@m.Mensagem</p>
+
+                <footer class="mensagem__acoes">
+                    <a href="mailto:@m.Email?subject=@assuntoResposta" class="btn btn-roxo btn-pequeno">
+                        ✉ Responder por e-mail
+                    </a>
+
+                    <form asp-action="MarcarMensagem" method="post">
+                        <input type="hidden" name="id" value="@m.Id" />
+                        <input type="hidden" name="filtro" value="@Model.Filtro" />
+                        <input type="hidden" name="respondida" value="@((!m.Respondida).ToString().ToLower())" />
+
+                        <button type="submit" class="btn @(m.Respondida ? "btn-contorno" : "btn-sucesso") btn-pequeno">
+                            @(m.Respondida ? "Marcar como pendente" : "✔ Marcar como respondida")
+                        </button>
+                    </form>
+
+                    <form asp-action="ExcluirMensagem" method="post"
+                          data-confirmar="Excluir esta mensagem definitivamente?">
+                        <input type="hidden" name="id" value="@m.Id" />
+                        <input type="hidden" name="filtro" value="@Model.Filtro" />
+                        <button type="submit" class="btn btn-perigo btn-pequeno">Excluir</button>
+                    </form>
+                </footer>
+            </article>
+        }
+    </div>
+
+    <partial name="_Paginacao" model="Model.Paginacao" />
+}

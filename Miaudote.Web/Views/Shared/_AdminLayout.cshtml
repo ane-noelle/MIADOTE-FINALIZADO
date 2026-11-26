@@ -1,0 +1,15 @@
+@{
+    Layout = "_Layout";
+}
+
+<div class="admin">
+    <div class="admin__interno">
+        @await Component.InvokeAsync("AdminNav")
+
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

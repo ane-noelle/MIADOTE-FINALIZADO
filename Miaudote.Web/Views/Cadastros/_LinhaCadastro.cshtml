@@ -1,0 +1,53 @@
+@model (string Tipo, ItemCadastro Item)
+
+@{
+    var item = Model.Item;
+    var tipo = Model.Tipo;
+}
+
+<div class="cadastro-linha @(item.Ativo ? "" : "cadastro-linha--inativa")">
+    <form asp-controller="Cadastros" asp-action="Salvar" method="post" class="cadastro-linha__editar">
+        <input type="hidden" name="tipo" value="@tipo" />
+        <input type="hidden" name="id" value="@item.Id" />
+
+        <input type="text" name="nome" value="@item.Nome" required
+               maxlength="@(tipo == "cidade" ? 100 : tipo == "especie" ? 50 : 60)"
+               aria-label="Nome" />
+
+        @if (tipo == "cidade")
+        {
+            <input type="text" name="uf" value="@item.Uf" maxlength="2" required class="campo-uf"
+                   aria-label="UF" style="text-transform:uppercase" />
+        }
+
+        <button type="submit" class="btn btn-contorno btn-pequeno">Salvar</button>
+    </form>
+
+    <div class="cadastro-linha__info">
+        <span class="texto-pequeno">
+            @item.EmUso @(item.EmUso == 1 ? "uso" : "usos")
+        </span>
+
+        <span class="selo @(item.Ativo ? "selo-ok" : "selo-neutro")">@(item.Ativo ? "Ativo" : "Inativo")</span>
+    </div>
+
+    <div class="cadastro-linha__acoes">
+        <form asp-controller="Cadastros" asp-action="Alternar" method="post">
+            <input type="hidden" name="tipo" value="@tipo" />
+            <input type="hidden" name="id" value="@item.Id" />
+            <button type="submit" class="btn @(item.Ativo ? "btn-contorno" : "btn-roxo") btn-pequeno">
+                @(item.Ativo ? "Desativar" : "Ativar")
+            </button>
+        </form>
+
+        @if (item.EmUso == 0)
+        {
+            <form asp-controller="Cadastros" asp-action="Excluir" method="post"
+                  data-confirmar="Excluir &quot;@item.Nome&quot; definitivamente?">
+                <input type="hidden" name="tipo" value="@tipo" />
+                <input type="hidden" name="id" value="@item.Id" />
+                <button type="submit" class="btn btn-perigo btn-pequeno">Excluir</button>
+            </form>
+        }
+    </div>
+</div>

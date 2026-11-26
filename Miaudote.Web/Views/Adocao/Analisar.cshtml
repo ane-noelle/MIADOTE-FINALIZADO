@@ -1,0 +1,126 @@
+@model SolicitacaoAdocao
+
+@{
+    ViewData["Title"] = "Solicitação de " + Model.NomeCompleto;
+    Layout = "_AdminLayout";
+
+    var animal = Model.Animal;
+    var foto = Formatadores.CaminhoFoto(animal?.NomeArquivoImagem);
+    var proximos = FluxoSolicitacao.Proximos(Model.Status);
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Solicitação #@Model.Id</h1>
+        <p>
+            Recebida em @Model.DataSolicitacao.ToString("dd/MM/yyyy 'às' HH:mm")
+            @if (Model.DataAtualizacao.HasValue)
+            {
+                <text> · atualizada em @Model.DataAtualizacao.Value.ToString("dd/MM/yyyy HH:mm")</text>
+            }
+        </p>
+    </div>
+
+    <a asp-action="Solicitacoes" class="btn btn-contorno">← Voltar à lista</a>
+</header>
+
+<div class="analise">
+    <div class="analise__principal">
+        <section class="painel">
+            <header class="painel__cabecalho">
+                <h2>Dados do solicitante</h2>
+                <span class="selo selo-@Model.Status.Classe()">@Model.Status.Rotulo()</span>
+            </header>
+
+            <dl class="dados">
+                <div><dt>Nome</dt><dd>@Model.NomeCompleto</dd></div>
+                <div><dt>E-mail</dt><dd><a href="mailto:@Model.Email">@Model.Email</a></dd></div>
+                <div><dt>Telefone</dt><dd><a href="tel:@Model.Telefone">@Model.Telefone</a></dd></div>
+                <div><dt>Cidade</dt><dd>@Model.Cidade</dd></div>
+                <div class="dados__largo"><dt>Endereço</dt><dd>@Model.Endereco</dd></div>
+            </dl>
+
+            <h3 class="painel__subtitulo">Motivo da adoção</h3>
+            <p class="texto-corrido">@Model.MotivoAdocao</p>
+        </section>
+
+        <section class="painel">
+            <header class="painel__cabecalho">
+                <h2>Decisão</h2>
+            </header>
+
+            <form asp-action="AlterarStatus" method="post" id="form-decisao">
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="campo">
+                    <label for="observacao">Observação interna <small>(visível só para a equipe)</small></label>
+                    <textarea id="observacao" name="observacao" rows="4" maxlength="3000"
+                              placeholder="Ex.: conversamos por telefone, visita agendada para sábado…">@Model.ObservacaoAdministrativa</textarea>
+                </div>
+
+                <div class="botoes-decisao">
+                    @foreach (var proximo in proximos)
+                    {
+                        <button type="submit" name="novoStatus" value="@proximo"
+                                class="btn @FluxoSolicitacao.ClasseBotao(proximo)"
+                                data-confirmar="@FluxoSolicitacao.Confirmacao(proximo)">
+                            @FluxoSolicitacao.Acao(proximo)
+                        </button>
+                    }
+
+                    <button type="submit" formaction="@Url.Action("SalvarObservacao", "Adocao")"
+                            class="btn btn-contorno">Salvar só a observação</button>
+                </div>
+
+                @if (proximos.Count == 0)
+                {
+                    <p class="campo-ajuda">Adoção concluída: o status não pode mais ser alterado.</p>
+                }
+            </form>
+        </section>
+    </div>
+
+    <aside class="analise__lateral">
+        <section class="painel">
+            <header class="painel__cabecalho">
+                <h2>Animal</h2>
+            </header>
+
+            @if (animal != null)
+            {
+                <div class="animal-resumo">
+                    @if (foto != null)
+                    {
+                        <img src="@Url.Content("~" + foto)" alt="Foto de @animal.Nome" />
+                    }
+                    else
+                    {
+                        <span class="sem-foto" aria-hidden="true">🐾</span>
+                    }
+
+                    <h3>@animal.Nome</h3>
+                    <p>@(animal.Especie?.Nome) · @(string.IsNullOrWhiteSpace(animal.Raca) ? "Sem raça definida" : animal.Raca)</p>
+                    <p>📍 @Formatadores.Local(animal.Cidade)</p>
+
+                    <p><span class="selo selo-@animal.Status.Classe()">@animal.Status.Rotulo()</span></p>
+
+                    <div class="botoes-linha">
+                        <a asp-controller="Administrador" asp-action="EditarAnimal" asp-route-id="@animal.Id"
+                           class="btn btn-contorno btn-pequeno">Editar animal</a>
+                        <a asp-controller="Animais" asp-action="Detalhes" asp-route-id="@animal.Id"
+                           class="btn btn-contorno btn-pequeno">Ver no site</a>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="painel painel--dica">
+            <h3>Como funciona o fluxo</h3>
+            <ul>
+                <li><strong>Aprovar</strong> reserva o animal (ele sai da lista pública).</li>
+                <li><strong>Concluir adoção</strong> marca o animal como Adotado e recusa as outras solicitações abertas.</li>
+                <li><strong>Recusar</strong> uma solicitação aprovada devolve o animal à lista.</li>
+            </ul>
+        </section>
+    </aside>
+</div>

@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Sobre Nós";
+}
+
+<div class="container">
+    <section class="intro">
+        <div class="intro__texto">
+            <h1>Sobre o <span>MIAUDOTE</span></h1>
+
+            <p>
+                O MIAUDOTE é um sistema web criado para divulgar cães e gatos disponíveis para adoção
+                e facilitar o contato entre animais que precisam de um lar e pessoas interessadas em adotar.
+            </p>
+
+            <p>
+                O projeto busca colaborar com a adoção responsável, tornando as informações dos animais
+                mais acessíveis e organizando as solicitações de adoção em um único sistema.
+            </p>
+        </div>
+
+        <div class="intro__imagem">
+            <img src="~/imagens/dogcat.jpg" alt="Cachorro e gato juntos" />
+        </div>
+    </section>
+
+    <section class="secao secao--centro" aria-labelledby="titulo-projeto">
+        <h2 id="titulo-projeto" class="titulo-roxo">Conheça o nosso projeto</h2>
+        <p class="secao__subtitulo">
+            O MIAUDOTE utiliza a tecnologia para aproximar animais disponíveis para adoção de pessoas
+            que desejam oferecer um lar responsável.
+        </p>
+
+        <div class="cartoes-info">
+            <article class="cartao-info">
+                <span class="cartao-info__icone" aria-hidden="true">🐾</span>
+                <h3>Nossa motivação</h3>
+                <p>
+                    O projeto surgiu da preocupação com animais abandonados e da necessidade de facilitar
+                    a divulgação de cães e gatos que aguardam uma família.
+                </p>
+            </article>
+
+            <article class="cartao-info">
+                <span class="cartao-info__icone" aria-hidden="true">♡</span>
+                <h3>Nosso objetivo</h3>
+                <p>
+                    Aproximar pessoas interessadas em adotar dos animais disponíveis, promovendo um
+                    processo mais organizado, responsável e seguro.
+                </p>
+            </article>
+
+            <article class="cartao-info">
+                <span class="cartao-info__icone" aria-hidden="true">🏠</span>
+                <h3>Nosso público</h3>
+                <p>
+                    Pessoas de diferentes regiões do Brasil interessadas em adoção responsável, além dos
+                    responsáveis pela divulgação e acompanhamento dos animais.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section class="faixa-final faixa-final--lilas">
+        <h2>A adoção pode transformar duas vidas</h2>
+        <p>Um animal ganha um lar e uma família ganha um novo companheiro.</p>
+
+        <div class="faixa-final__botoes">
+            <a asp-controller="Animais" asp-action="Index" class="btn btn-rosa btn-grande">♡ Ver animais</a>
+            <a asp-controller="Contato" asp-action="Index" class="btn btn-contorno btn-grande">Fale conosco</a>
+        </div>
+    </section>
+</div>

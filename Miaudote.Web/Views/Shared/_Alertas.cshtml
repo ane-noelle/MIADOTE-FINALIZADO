@@ -1,0 +1,28 @@
+@* Mensagens temporárias (TempData) exibidas em qualquer página. *@
+@{
+    var sucesso = TempData["Sucesso"] as string;
+    var erro = TempData["Erro"] as string;
+}
+
+@if (!string.IsNullOrEmpty(sucesso) || !string.IsNullOrEmpty(erro))
+{
+    <div class="avisos" aria-live="polite">
+        @if (!string.IsNullOrEmpty(sucesso))
+        {
+            <div class="aviso aviso-sucesso" role="status">
+                <span class="aviso__icone" aria-hidden="true">✔</span>
+                <span>@sucesso</span>
+                <button type="button" class="aviso__fechar" aria-label="Fechar aviso">×</button>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(erro))
+        {
+            <div class="aviso aviso-erro" role="alert">
+                <span class="aviso__icone" aria-hidden="true">!</span>
+                <span>@erro</span>
+                <button type="button" class="aviso__fechar" aria-label="Fechar aviso">×</button>
+            </div>
+        }
+    </div>
+}

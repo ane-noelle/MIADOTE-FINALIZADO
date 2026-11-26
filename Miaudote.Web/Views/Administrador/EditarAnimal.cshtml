@@ -1,0 +1,29 @@
+@model AnimalFormViewModel
+
+@{
+    ViewData["Title"] = "Editar " + Model.Nome;
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Editar animal</h1>
+        <p>
+            @if (!Model.Ativo)
+            {
+                <span class="selo selo-neutro">Desativado</span>
+            }
+            Altere qualquer informação de <strong>@Model.Nome</strong>.
+        </p>
+    </div>
+
+    <a asp-action="Animais" class="btn btn-contorno">← Voltar à lista</a>
+</header>
+
+<div class="cartao-formulario cartao-formulario--admin">
+    <partial name="_FormAnimal" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

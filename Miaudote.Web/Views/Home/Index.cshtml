@@ -1,0 +1,106 @@
+@model HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Início";
+}
+
+<section class="hero">
+    <div class="hero__interno">
+        <div class="hero__texto">
+            <h1>
+                Adote um Amigo,<br />
+                <span>Mude uma Vida</span>
+            </h1>
+
+            <p>
+                Encontre o companheiro perfeito para sua família.
+                Animais estão esperando por um lar cheio de amor e carinho.
+            </p>
+
+            <div class="hero__botoes">
+                <a asp-controller="Animais" asp-action="Index" class="btn btn-rosa btn-grande">♡ Adotar agora</a>
+                <a href="#filtros-pets" class="btn btn-claro btn-grande">🔍 Buscar pets</a>
+            </div>
+
+            <dl class="estatisticas">
+                <div class="estatisticas__item">
+                    <span class="estatisticas__icone icone-rosa" aria-hidden="true">🐾</span>
+                    <dt>Adoções realizadas</dt>
+                    <dd>@Model.QuantidadeAdocoesConcluidas</dd>
+                </div>
+
+                <div class="estatisticas__item">
+                    <span class="estatisticas__icone icone-roxo" aria-hidden="true">⌂</span>
+                    <dt>Pets disponíveis</dt>
+                    <dd>@Model.QuantidadeAnimaisDisponiveis</dd>
+                </div>
+
+                <div class="estatisticas__item">
+                    <span class="estatisticas__icone icone-rosa" aria-hidden="true">♥</span>
+                    <dt>Amor pelos animais</dt>
+                    <dd>100%</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="hero__imagem">
+            <img src="~/imagens/cachorro-home.png" alt="Cachorro e gato juntos, esperando por um lar" />
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <partial name="_FiltroAnimais" model="Model.Filtro" />
+
+    <section class="secao" aria-labelledby="titulo-destaques">
+        <header class="secao__cabecalho">
+            <h2 id="titulo-destaques">Pets esperando por você</h2>
+
+            @if (Model.QuantidadeAnimaisDisponiveis > Model.Destaques.Count)
+            {
+                <a asp-controller="Animais" asp-action="Index" class="link-seta">
+                    Ver todos os @Model.QuantidadeAnimaisDisponiveis animais →
+                </a>
+            }
+        </header>
+
+        @if (Model.Destaques.Count == 0)
+        {
+            <div class="vazio">
+                <span class="vazio__icone" aria-hidden="true">🐾</span>
+                <h3>Nenhum animal disponível no momento</h3>
+                <p>Volte em breve: novos amigos são cadastrados com frequência.</p>
+            </div>
+        }
+        else
+        {
+            <div class="pets-grade">
+                @foreach (var animal in Model.Destaques)
+                {
+                    <partial name="_CartaoAnimal" model="animal" />
+                }
+            </div>
+
+            @if (Model.QuantidadeAnimaisDisponiveis > Model.Destaques.Count)
+            {
+                <p class="centralizado">
+                    <a asp-controller="Animais" asp-action="Index" class="btn btn-contorno btn-grande">
+                        Ver todos os animais
+                    </a>
+                </p>
+            }
+        }
+    </section>
+
+    <section class="faixa-passos" aria-labelledby="titulo-passos">
+        <h2 id="titulo-passos">Adotar é simples</h2>
+
+        <ol class="faixa-passos__lista">
+            <li><span>1</span> Escolha o seu novo amigo</li>
+            <li><span>2</span> Envie a solicitação de adoção</li>
+            <li><span>3</span> Receba a resposta por e-mail</li>
+        </ol>
+
+        <a asp-controller="Institucional" asp-action="ComoFunciona" class="link-seta">Saiba mais →</a>
+    </section>
+</div>

@@ -1,0 +1,23 @@
+@model AnimalFormViewModel
+
+@{
+    ViewData["Title"] = "Novo animal";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Novo animal</h1>
+        <p>Preencha os dados e, se quiser, envie uma foto.</p>
+    </div>
+
+    <a asp-action="Animais" class="btn btn-contorno">← Voltar à lista</a>
+</header>
+
+<div class="cartao-formulario cartao-formulario--admin">
+    <partial name="_FormAnimal" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

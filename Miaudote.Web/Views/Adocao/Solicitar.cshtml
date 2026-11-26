@@ -1,0 +1,100 @@
+@model SolicitarAdocaoViewModel
+
+@{
+    ViewData["Title"] = "Solicitação de adoção";
+
+    var animal = Model.Animal!;
+    var foto = Formatadores.CaminhoFoto(animal.NomeArquivoImagem);
+}
+
+<div class="container container--estreito">
+    <div class="cartao-formulario">
+        <h1>Solicitação de Adoção</h1>
+
+        <div class="resumo-animal">
+            @if (foto != null)
+            {
+                <img src="@Url.Content("~" + foto)" alt="Foto de @animal.Nome" />
+            }
+            else
+            {
+                <span class="sem-foto" aria-hidden="true">🐾</span>
+            }
+
+            <div>
+                <h2>@animal.Nome</h2>
+                <p><strong>Espécie:</strong> @(animal.Especie?.Nome ?? "Pet")</p>
+                <p><strong>Cidade:</strong> @(animal.Cidade?.Nome ?? "Não informada")</p>
+            </div>
+        </div>
+
+        <form asp-controller="Adocao" asp-action="Solicitar" asp-route-id="@animal.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="validacao-resumo" role="alert"></div>
+
+            <div class="campo">
+                <label asp-for="NomeCompleto">Nome completo</label>
+                <input asp-for="NomeCompleto" autocomplete="name" maxlength="150" />
+                <span asp-validation-for="NomeCompleto" class="campo__erro"></span>
+            </div>
+
+            <div class="campo-linha">
+                <div class="campo">
+                    <label asp-for="Email">E-mail</label>
+                    <input asp-for="Email" type="email" autocomplete="email" maxlength="254" />
+                    <span asp-validation-for="Email" class="campo__erro"></span>
+                </div>
+
+                <div class="campo">
+                    <label asp-for="Telefone">Telefone</label>
+                    <input asp-for="Telefone" type="tel" autocomplete="tel" maxlength="20"
+                           placeholder="(11) 90000-0000" />
+                    <span asp-validation-for="Telefone" class="campo__erro"></span>
+                </div>
+            </div>
+
+            <div class="campo-linha">
+                <div class="campo">
+                    <label asp-for="Cidade">Cidade</label>
+                    <input asp-for="Cidade" autocomplete="address-level2" maxlength="100" />
+                    <span asp-validation-for="Cidade" class="campo__erro"></span>
+                </div>
+
+                <div class="campo">
+                    <label asp-for="Endereco">Endereço</label>
+                    <input asp-for="Endereco" autocomplete="street-address" maxlength="255" />
+                    <span asp-validation-for="Endereco" class="campo__erro"></span>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label asp-for="MotivoAdocao">Motivo da adoção</label>
+                <textarea asp-for="MotivoAdocao" rows="5" maxlength="3000"
+                          placeholder="Conte um pouco sobre sua rotina, sua casa e por que deseja adotar."></textarea>
+                <span asp-validation-for="MotivoAdocao" class="campo__erro"></span>
+            </div>
+
+            <aside class="caixa-info caixa-info--lilas">
+                <strong>Como funciona após o envio?</strong>
+                <p>
+                    Sua solicitação será analisada pela equipe responsável pelo animal. A resposta será
+                    enviada para o e-mail informado neste formulário, e as próximas etapas serão
+                    combinadas por e-mail.
+                </p>
+                <p>
+                    Confira se seu e-mail está correto e acompanhe também a caixa de spam. O envio da
+                    solicitação não garante a adoção.
+                </p>
+            </aside>
+
+            <div class="formulario__acoes">
+                <button type="submit" class="btn btn-rosa btn-grande">Enviar solicitação</button>
+                <a asp-controller="Animais" asp-action="Detalhes" asp-route-id="@animal.Id"
+                   class="btn btn-contorno btn-grande">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

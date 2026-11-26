@@ -1,0 +1,39 @@
+@model LoginViewModel
+
+@{
+    ViewData["Title"] = "Login do administrador";
+}
+
+<div class="container container--estreito">
+    <div class="cartao-formulario cartao-formulario--login">
+        <h1>Login do Administrador</h1>
+        <p class="cartao-formulario__subtitulo">Entre para acessar o painel administrativo do MIAUDOTE.</p>
+
+        <form asp-controller="Login" asp-action="Index" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div asp-validation-summary="ModelOnly" class="validacao-resumo" role="alert"></div>
+
+            <div class="campo">
+                <label asp-for="Email">E-mail</label>
+                <input asp-for="Email" type="email" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="campo__erro"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="Senha">Senha</label>
+                <input asp-for="Senha" type="password" autocomplete="current-password" />
+                <span asp-validation-for="Senha" class="campo__erro"></span>
+            </div>
+
+            <div class="formulario__acoes">
+                <button type="submit" class="btn btn-rosa btn-grande">Entrar</button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-contorno btn-grande">Voltar ao site</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

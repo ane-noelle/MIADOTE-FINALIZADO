@@ -1,0 +1,149 @@
+@model AdminAnimaisViewModel
+
+@{
+    ViewData["Title"] = "Gerenciar animais";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Gerenciar animais</h1>
+        <p>@Model.Total @(Model.Total == 1 ? "animal" : "animais") nesta lista.</p>
+    </div>
+
+    <a asp-action="NovoAnimal" class="btn btn-roxo">+ Novo animal</a>
+</header>
+
+<form asp-action="Animais" method="get" class="filtros-admin" aria-label="Filtrar animais">
+    <div class="campo">
+        <label for="f-busca">Buscar</label>
+        <input id="f-busca" type="search" name="busca" value="@Model.Busca" placeholder="Nome ou raça" />
+    </div>
+
+    <div class="campo">
+        <label for="f-status">Status</label>
+        <select id="f-status" name="status">
+            <option value="">Todos</option>
+            @foreach (var opcao in Opcoes.StatusAnimais(Model.Status))
+            {
+                <option value="@opcao.Value" selected="@opcao.Selected">@opcao.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo">
+        <label for="f-especie">Espécie</label>
+        <select id="f-especie" name="especieId">
+            <option value="">Todas</option>
+            @foreach (var especie in Model.Especies)
+            {
+                <option value="@especie.Id" selected="@(Model.EspecieId == especie.Id)">@especie.Nome</option>
+            }
+        </select>
+    </div>
+
+    <div class="campo">
+        <label for="f-situacao">Exibição</label>
+        <select id="f-situacao" name="situacao">
+            <option value="ativos" selected="@(Model.Situacao == "ativos")">Ativos no site</option>
+            <option value="inativos" selected="@(Model.Situacao == "inativos")">Desativados</option>
+            <option value="todos" selected="@(Model.Situacao == "todos")">Todos</option>
+        </select>
+    </div>
+
+    <div class="filtros-admin__acoes">
+        <button type="submit" class="btn btn-roxo">Filtrar</button>
+        <a asp-action="Animais" class="btn btn-contorno">Limpar</a>
+    </div>
+</form>
+
+@if (Model.Animais.Count == 0)
+{
+    <div class="vazio">
+        <span class="vazio__icone" aria-hidden="true">🐾</span>
+        <h3>Nenhum animal encontrado</h3>
+        <p>Ajuste os filtros ou cadastre um novo animal.</p>
+    </div>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Animal</th>
+                    <th>Espécie</th>
+                    <th>Cidade</th>
+                    <th>Idade</th>
+                    <th>Status</th>
+                    <th class="tabela__acoes">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var animal in Model.Animais)
+                {
+                    var foto = Formatadores.CaminhoFoto(animal.NomeArquivoImagem);
+
+                    <tr class="@(animal.Ativo ? "" : "linha-inativa")">
+                        <td>
+                            <div class="celula-animal">
+                                @if (foto != null)
+                                {
+                                    <img src="@Url.Content("~" + foto)" alt="" class="miniatura" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="miniatura miniatura--vazia" aria-hidden="true">🐾</span>
+                                }
+
+                                <span>
+                                    <strong>@animal.Nome</strong>
+                                    <small>@(string.IsNullOrWhiteSpace(animal.Raca) ? "Sem raça definida" : animal.Raca)</small>
+                                </span>
+                            </div>
+                        </td>
+                        <td>@(animal.Especie?.Nome ?? "—")</td>
+                        <td>@(animal.Cidade != null ? animal.Cidade.Nome + " - " + animal.Cidade.Uf : "—")</td>
+                        <td>@Formatadores.Idade(animal.IdadeAproximadaMeses)</td>
+                        <td>
+                            <span class="selo selo-@animal.Status.Classe()">@animal.Status.Rotulo()</span>
+                            @if (!animal.Ativo)
+                            {
+                                <span class="selo selo-neutro">Desativado</span>
+                            }
+                        </td>
+                        <td class="tabela__acoes">
+                            <div class="botoes-linha">
+                                <a asp-action="EditarAnimal" asp-route-id="@animal.Id"
+                                   class="btn btn-sucesso btn-pequeno">Editar</a>
+
+                                @if (animal.Ativo)
+                                {
+                                    <a asp-controller="Animais" asp-action="Detalhes" asp-route-id="@animal.Id"
+                                       class="btn btn-contorno btn-pequeno">Ver no site</a>
+                                }
+
+                                <form asp-action="AlterarSituacaoAnimal" method="post"
+                                      data-confirmar="@(animal.Ativo ? $"Desativar {animal.Nome}? Ele deixará de aparecer no site, mas o histórico é mantido." : "")">
+                                    <input type="hidden" name="id" value="@animal.Id" />
+                                    <input type="hidden" name="ativar" value="@((!animal.Ativo).ToString().ToLower())" />
+
+                                    @if (animal.Ativo)
+                                    {
+                                        <button type="submit" class="btn btn-perigo btn-pequeno">Desativar</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-roxo btn-pequeno">Reativar</button>
+                                    }
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Paginacao" model="Model.Paginacao" />
+}

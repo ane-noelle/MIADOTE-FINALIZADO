@@ -1,0 +1,42 @@
+@using Miaudote.Web.ViewComponents
+@model AdminNavViewModel
+
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var acao = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+    bool Eh(string c, params string[] acoes) =>
+        string.Equals(controlador, c, StringComparison.OrdinalIgnoreCase) &&
+        (acoes.Length == 0 || acoes.Contains(acao, StringComparer.OrdinalIgnoreCase));
+
+    string Ativo(bool condicao) => condicao ? "ativo" : string.Empty;
+}
+
+<nav class="admin-nav" aria-label="Menu administrativo">
+    <a asp-controller="Administrador" asp-action="Index"
+       class="@Ativo(Eh("Administrador", "Index"))">📊 Painel</a>
+
+    <a asp-controller="Administrador" asp-action="Animais"
+       class="@Ativo(Eh("Administrador", "Animais", "NovoAnimal", "EditarAnimal"))">🐾 Animais</a>
+
+    <a asp-controller="Adocao" asp-action="Solicitacoes"
+       class="@Ativo(Eh("Adocao"))">
+        📋 Solicitações
+        @if (Model.SolicitacoesPendentes > 0)
+        {
+            <span class="contador" title="Solicitações pendentes">@Model.SolicitacoesPendentes</span>
+        }
+    </a>
+
+    <a asp-controller="Administrador" asp-action="Mensagens"
+       class="@Ativo(Eh("Administrador", "Mensagens"))">
+        ✉ Mensagens
+        @if (Model.MensagensPendentes > 0)
+        {
+            <span class="contador" title="Mensagens sem resposta">@Model.MensagensPendentes</span>
+        }
+    </a>
+
+    <a asp-controller="Cadastros" asp-action="Index"
+       class="@Ativo(Eh("Cadastros"))">⚙ Cadastros</a>
+</nav>

@@ -1,0 +1,93 @@
+@model AdminSolicitacoesViewModel
+
+@{
+    ViewData["Title"] = "Solicitações de adoção";
+    Layout = "_AdminLayout";
+
+    int Contagem(StatusSolicitacao s) => Model.Contagens.GetValueOrDefault(s);
+    var totalGeral = Model.Contagens.Values.Sum();
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Solicitações de adoção</h1>
+        <p>Analise os pedidos e acompanhe cada adoção até a conclusão.</p>
+    </div>
+</header>
+
+<nav class="abas" aria-label="Filtrar por status">
+    <a asp-action="Solicitacoes" asp-route-busca="@Model.Busca"
+       class="@(Model.Status == null ? "ativo" : "")">Todas <span>@totalGeral</span></a>
+
+    @foreach (var status in Enum.GetValues<StatusSolicitacao>())
+    {
+        <a asp-action="Solicitacoes" asp-route-status="@((int)status)" asp-route-busca="@Model.Busca"
+           class="@(Model.Status == status ? "ativo" : "")">@status.Rotulo() <span>@Contagem(status)</span></a>
+    }
+</nav>
+
+<form asp-action="Solicitacoes" method="get" class="busca-admin" aria-label="Buscar solicitações">
+    @if (Model.Status.HasValue)
+    {
+        <input type="hidden" name="status" value="@((int)Model.Status.Value)" />
+    }
+
+    <input type="search" name="busca" value="@Model.Busca"
+           placeholder="Buscar por solicitante, e-mail ou animal" aria-label="Buscar" />
+    <button type="submit" class="btn btn-roxo">Buscar</button>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Busca))
+    {
+        <a asp-action="Solicitacoes" asp-route-status="@(Model.Status.HasValue ? (int?)Model.Status.Value : null)"
+           class="btn btn-contorno">Limpar</a>
+    }
+</form>
+
+@if (Model.Solicitacoes.Count == 0)
+{
+    <div class="vazio">
+        <span class="vazio__icone" aria-hidden="true">📋</span>
+        <h3>Nenhuma solicitação encontrada</h3>
+        <p>Quando alguém pedir para adotar um animal, o pedido aparecerá aqui.</p>
+    </div>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Recebida em</th>
+                    <th>Solicitante</th>
+                    <th>Animal</th>
+                    <th>Contato</th>
+                    <th>Status</th>
+                    <th class="tabela__acoes">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Solicitacoes)
+                {
+                    <tr>
+                        <td>@s.DataSolicitacao.ToString("dd/MM/yyyy")<small>@s.DataSolicitacao.ToString("HH:mm")</small></td>
+                        <td>
+                            <strong>@s.NomeCompleto</strong>
+                            <small>@s.Cidade</small>
+                        </td>
+                        <td>@(s.Animal?.Nome ?? "—")</td>
+                        <td>
+                            <a href="mailto:@s.Email">@s.Email</a>
+                            <small>@s.Telefone</small>
+                        </td>
+                        <td><span class="selo selo-@s.Status.Classe()">@s.Status.Rotulo()</span></td>
+                        <td class="tabela__acoes">
+                            <a asp-action="Analisar" asp-route-id="@s.Id" class="btn btn-roxo btn-pequeno">Analisar</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Paginacao" model="Model.Paginacao" />
+}

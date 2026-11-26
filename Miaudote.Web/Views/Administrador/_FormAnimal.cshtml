@@ -1,0 +1,158 @@
+@model AnimalFormViewModel
+
+@{
+    var acao = Model.Edicao ? "EditarAnimal" : "NovoAnimal";
+    var foto = Formatadores.CaminhoFoto(Model.NomeArquivoImagem);
+}
+
+<form asp-action="@acao" asp-route-id="@(Model.Edicao ? Model.Id : null)"
+      method="post" enctype="multipart/form-data" novalidate class="formulario-animal">
+
+    <div asp-validation-summary="ModelOnly" class="validacao-resumo" role="alert"></div>
+
+    <div class="campo">
+        <label asp-for="Nome">Nome</label>
+        <input asp-for="Nome" maxlength="100" />
+        <span asp-validation-for="Nome" class="campo__erro"></span>
+    </div>
+
+    <div class="campo-linha">
+        <div class="campo">
+            <label asp-for="EspecieId">Espécie</label>
+            <select asp-for="EspecieId" asp-items="Model.Especies">
+                <option value="">Selecione a espécie</option>
+            </select>
+            <span asp-validation-for="EspecieId" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="CidadeId">Cidade</label>
+            <select asp-for="CidadeId" asp-items="Model.Cidades">
+                <option value="">Selecione a cidade</option>
+            </select>
+            <span asp-validation-for="CidadeId" class="campo__erro"></span>
+        </div>
+    </div>
+
+    <p class="campo-ajuda campo-ajuda--solto">
+        Falta uma espécie ou cidade?
+        <a asp-controller="Cadastros" asp-action="Index">Cadastre aqui</a> e volte para escolher.
+    </p>
+
+    <div class="campo">
+        <label asp-for="Raca">Raça</label>
+        <input asp-for="Raca" maxlength="100" placeholder="Deixe em branco se não tiver raça definida" />
+        <span asp-validation-for="Raca" class="campo__erro"></span>
+    </div>
+
+    <div class="campo-linha campo-linha--3">
+        <div class="campo">
+            <label asp-for="Anos">Idade (anos)</label>
+            <input asp-for="Anos" type="number" min="0" max="30" inputmode="numeric" />
+            <span asp-validation-for="Anos" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Meses">Idade (meses)</label>
+            <input asp-for="Meses" type="number" min="0" max="11" inputmode="numeric" />
+            <span asp-validation-for="Meses" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Porte">Porte</label>
+            <select asp-for="Porte" asp-items="Model.Portes">
+                <option value="">Selecione o porte</option>
+            </select>
+            <span asp-validation-for="Porte" class="campo__erro"></span>
+        </div>
+    </div>
+
+    <div class="campo-linha">
+        <div class="campo">
+            <label asp-for="Genero">Gênero</label>
+            <select asp-for="Genero" asp-items="Model.Generos">
+                <option value="">Selecione o gênero</option>
+            </select>
+            <span asp-validation-for="Genero" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Status">Status</label>
+            <select asp-for="Status" asp-items="Model.StatusOpcoes"></select>
+            <span asp-validation-for="Status" class="campo__erro"></span>
+        </div>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Descricao">Descrição</label>
+        <textarea asp-for="Descricao" rows="5" maxlength="3000"
+                  placeholder="Conte a história e a personalidade do animal."></textarea>
+        <span asp-validation-for="Descricao" class="campo__erro"></span>
+    </div>
+
+    <div class="campo">
+        <span class="campo__titulo">Saúde</span>
+        <div class="opcoes-linha">
+            <label class="opcao">
+                <input asp-for="Vacinado" type="checkbox" /> Vacinado
+            </label>
+            <label class="opcao">
+                <input asp-for="Castrado" type="checkbox" /> Castrado
+            </label>
+        </div>
+    </div>
+
+    <div class="campo">
+        <span class="campo__titulo">Temperamento</span>
+
+        @if (Model.TemperamentosDisponiveis.Count == 0)
+        {
+            <p class="campo-ajuda">
+                Nenhum temperamento cadastrado.
+                <a asp-controller="Cadastros" asp-action="Index" asp-fragment="temperamento">Cadastrar agora</a>.
+            </p>
+        }
+        else
+        {
+            <div class="opcoes-grade">
+                @foreach (var temperamento in Model.TemperamentosDisponiveis)
+                {
+                    <label class="opcao opcao--chip">
+                        <input type="checkbox" name="TemperamentoIds" value="@temperamento.Id"
+                               checked="@Model.TemperamentoIds.Contains(temperamento.Id)" />
+                        @temperamento.Nome@(temperamento.Ativo ? "" : " (inativo)")
+                    </label>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="campo">
+        <label for="foto">Foto do animal</label>
+
+        @if (foto != null)
+        {
+            <div class="foto-atual">
+                <img src="@Url.Content("~" + foto)" alt="Foto atual de @Model.Nome" id="foto-atual" />
+                <span>Foto atual. Escolha outro arquivo apenas se quiser substituí-la.</span>
+            </div>
+        }
+
+        <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+               data-previa="#previa-foto" />
+        <span class="campo-ajuda">Imagem JPG ou PNG de até 5 MB.</span>
+        @if (ViewData.ModelState["foto"]?.Errors.Count > 0)
+        {
+            <span class="campo__erro">@ViewData.ModelState["foto"]!.Errors[0].ErrorMessage</span>
+        }
+
+        <img id="previa-foto" class="foto-previa" alt="Prévia da nova foto" hidden />
+    </div>
+
+    <div class="formulario__acoes">
+        <button type="submit" class="btn btn-rosa btn-grande">
+            @(Model.Edicao ? "Salvar alterações" : "Cadastrar animal")
+        </button>
+        <a asp-action="Animais" class="btn btn-contorno btn-grande">Cancelar</a>
+    </div>
+</form>

@@ -1,0 +1,48 @@
+@model PaginacaoViewModel
+
+@if (Model.Visivel)
+{
+    string Rota(int pagina)
+    {
+        var valores = new RouteValueDictionary();
+
+        foreach (var (chave, valor) in Model.Parametros)
+        {
+            if (!string.IsNullOrWhiteSpace(valor))
+            {
+                valores[chave] = valor;
+            }
+        }
+
+        if (pagina > 1)
+        {
+            valores["pagina"] = pagina;
+        }
+
+        return Url.Action(Model.Action, Model.Controller, valores) ?? "#";
+    }
+
+    <nav class="paginacao" aria-label="Paginação">
+        @if (Model.PaginaAtual > 1)
+        {
+            <a href="@Rota(Model.PaginaAtual - 1)" rel="prev">← Anterior</a>
+        }
+
+        @for (var i = 1; i <= Model.TotalPaginas; i++)
+        {
+            if (i == Model.PaginaAtual)
+            {
+                <span class="paginacao__atual" aria-current="page">@i</span>
+            }
+            else
+            {
+                <a href="@Rota(i)">@i</a>
+            }
+        }
+
+        @if (Model.PaginaAtual < Model.TotalPaginas)
+        {
+            <a href="@Rota(Model.PaginaAtual + 1)" rel="next">Próxima →</a>
+        }
+    </nav>
+}

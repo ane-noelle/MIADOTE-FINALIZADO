@@ -1,0 +1,29 @@
+@model int
+
+@{
+    var naoEncontrado = Model == 404;
+
+    ViewData["Title"] = naoEncontrado ? "Página não encontrada" : "Algo deu errado";
+}
+
+<div class="container container--estreito">
+    <div class="vazio vazio--grande">
+        <span class="vazio__icone" aria-hidden="true">@(naoEncontrado ? "🐾" : "😿")</span>
+
+        @if (naoEncontrado)
+        {
+            <h1>Página não encontrada</h1>
+            <p>O endereço que você acessou não existe ou o animal não está mais por aqui.</p>
+        }
+        else
+        {
+            <h1>Algo deu errado (código @Model)</h1>
+            <p>Não foi possível concluir o que você pediu. Tente novamente em instantes.</p>
+        }
+
+        <div class="formulario__acoes formulario__acoes--centro">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-roxo btn-grande">Ir para o início</a>
+            <a asp-controller="Animais" asp-action="Index" class="btn btn-contorno btn-grande">Ver animais</a>
+        </div>
+    </div>
+</div>

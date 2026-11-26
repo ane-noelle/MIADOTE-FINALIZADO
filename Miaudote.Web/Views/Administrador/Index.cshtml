@@ -1,0 +1,121 @@
+@model AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Painel administrativo";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Painel administrativo</h1>
+        <p>Resumo do que está acontecendo no MIAUDOTE.</p>
+    </div>
+
+    <a asp-action="NovoAnimal" class="btn btn-roxo">+ Novo animal</a>
+</header>
+
+<div class="cartoes-resumo">
+    <a asp-action="Animais" class="resumo resumo--roxo">
+        <span class="resumo__rotulo">🐾 Animais ativos</span>
+        <strong class="resumo__valor">@Model.AnimaisAtivos</strong>
+        <span class="resumo__detalhe">
+            @Model.AnimaisDisponiveis disponíveis · @Model.AnimaisEmProcesso em processo · @Model.AnimaisAdotados adotados
+        </span>
+    </a>
+
+    <a asp-controller="Adocao" asp-action="Solicitacoes" asp-route-status="@((int)StatusSolicitacao.Pendente)"
+       class="resumo resumo--laranja">
+        <span class="resumo__rotulo">⏳ Pendentes</span>
+        <strong class="resumo__valor">@Model.SolicitacoesPendentes</strong>
+        <span class="resumo__detalhe">@Model.SolicitacoesEmAnalise em análise</span>
+    </a>
+
+    <a asp-controller="Adocao" asp-action="Solicitacoes" asp-route-status="@((int)StatusSolicitacao.Aprovada)"
+       class="resumo resumo--verde">
+        <span class="resumo__rotulo">✅ Aprovadas</span>
+        <strong class="resumo__valor">@Model.SolicitacoesAprovadas</strong>
+        <span class="resumo__detalhe">aguardando conclusão</span>
+    </a>
+
+    <a asp-controller="Adocao" asp-action="Solicitacoes" asp-route-status="@((int)StatusSolicitacao.Concluida)"
+       class="resumo resumo--azul">
+        <span class="resumo__rotulo">🏠 Adoções concluídas</span>
+        <strong class="resumo__valor">@Model.SolicitacoesConcluidas</strong>
+        <span class="resumo__detalhe">animais com novo lar</span>
+    </a>
+
+    <a asp-controller="Adocao" asp-action="Solicitacoes" asp-route-status="@((int)StatusSolicitacao.Recusada)"
+       class="resumo resumo--vermelho">
+        <span class="resumo__rotulo">❌ Recusadas</span>
+        <strong class="resumo__valor">@Model.SolicitacoesRecusadas</strong>
+        <span class="resumo__detalhe">no total</span>
+    </a>
+
+    <a asp-action="Mensagens" asp-route-filtro="pendentes" class="resumo resumo--rosa">
+        <span class="resumo__rotulo">✉ Mensagens sem resposta</span>
+        <strong class="resumo__valor">@Model.MensagensPendentes</strong>
+        <span class="resumo__detalhe">do formulário de contato</span>
+    </a>
+</div>
+
+<div class="paineis">
+    <section class="painel">
+        <header class="painel__cabecalho">
+            <h2>Últimas solicitações</h2>
+            <a asp-controller="Adocao" asp-action="Solicitacoes" class="link-seta">Ver todas →</a>
+        </header>
+
+        @if (Model.UltimasSolicitacoes.Count == 0)
+        {
+            <p class="painel__vazio">Nenhuma solicitação recebida ainda.</p>
+        }
+        else
+        {
+            <ul class="lista-simples">
+                @foreach (var s in Model.UltimasSolicitacoes)
+                {
+                    <li>
+                        <a asp-controller="Adocao" asp-action="Analisar" asp-route-id="@s.Id">
+                            <span>
+                                <strong>@s.NomeCompleto</strong>
+                                <small>quer adotar @(s.Animal?.Nome ?? "—") · @s.DataSolicitacao.ToString("dd/MM/yyyy HH:mm")</small>
+                            </span>
+                            <span class="selo selo-@s.Status.Classe()">@s.Status.Rotulo()</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="painel">
+        <header class="painel__cabecalho">
+            <h2>Mensagens recentes</h2>
+            <a asp-action="Mensagens" class="link-seta">Ver todas →</a>
+        </header>
+
+        @if (Model.UltimasMensagens.Count == 0)
+        {
+            <p class="painel__vazio">Nenhuma mensagem recebida ainda.</p>
+        }
+        else
+        {
+            <ul class="lista-simples">
+                @foreach (var m in Model.UltimasMensagens)
+                {
+                    <li>
+                        <a asp-action="Mensagens" asp-route-filtro="@(m.Respondida ? "respondidas" : "pendentes")">
+                            <span>
+                                <strong>@m.Assunto</strong>
+                                <small>@m.Nome · @m.DataEnvio.ToString("dd/MM/yyyy HH:mm")</small>
+                            </span>
+                            <span class="selo @(m.Respondida ? "selo-ok" : "selo-alerta")">
+                                @(m.Respondida ? "Respondida" : "Pendente")
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

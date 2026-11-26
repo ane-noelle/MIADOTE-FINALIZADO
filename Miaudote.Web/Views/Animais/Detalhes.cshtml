@@ -1,0 +1,98 @@
+@model Animal
+
+@{
+    ViewData["Title"] = Model.Nome;
+
+    var foto = Formatadores.CaminhoFoto(Model.NomeArquivoImagem);
+    var disponivel = Model.Status == StatusAnimal.Disponivel;
+    var temperamentos = Model.AnimaisTemperamentos
+        .Where(at => at.Temperamento is { Ativo: true })
+        .Select(at => at.Temperamento!.Nome)
+        .ToList();
+}
+
+<section class="detalhe">
+    <div class="detalhe__foto">
+        @if (foto != null)
+        {
+            <img src="@Url.Content("~" + foto)" alt="Foto de @Model.Nome" />
+        }
+        else
+        {
+            <div class="sem-foto sem-foto--grande" aria-hidden="true">🐾</div>
+        }
+    </div>
+
+    <div class="detalhe__info">
+        <a asp-controller="Animais" asp-action="Index" class="btn btn-rosa btn-pequeno">← Voltar</a>
+
+        <div class="detalhe__titulo">
+            <h1>@Model.Nome</h1>
+            <span class="selo selo-rosa">@(Model.Especie?.Nome ?? "Pet")</span>
+        </div>
+
+        <p class="detalhe__raca">
+            @(string.IsNullOrWhiteSpace(Model.Raca) ? "Sem raça definida" : Model.Raca)
+        </p>
+
+        <p class="detalhe__local">📍 @Formatadores.Local(Model.Cidade)</p>
+
+        <p class="detalhe__descricao">@Model.Descricao</p>
+
+        <dl class="fatos">
+            <div><dt>Idade</dt><dd>@Formatadores.Idade(Model.IdadeAproximadaMeses)</dd></div>
+            <div><dt>Porte</dt><dd>@Model.Porte.Rotulo()</dd></div>
+            <div><dt>Gênero</dt><dd>@Model.Genero.Rotulo()</dd></div>
+            <div><dt>Vacinado</dt><dd>@(Model.Vacinado ? "Sim" : "Não")</dd></div>
+            <div><dt>Castrado</dt><dd>@(Model.Castrado ? "Sim" : "Não")</dd></div>
+            <div>
+                <dt>Situação</dt>
+                <dd><span class="selo selo-@Model.Status.Classe()">@Model.Status.Rotulo()</span></dd>
+            </div>
+        </dl>
+
+        @if (temperamentos.Count > 0)
+        {
+            <h2 class="detalhe__subtitulo">Temperamento</h2>
+
+            <ul class="chips chips--amarelo">
+                @foreach (var nome in temperamentos)
+                {
+                    <li>@nome</li>
+                }
+            </ul>
+        }
+
+        @if (disponivel)
+        {
+            <a asp-controller="Adocao" asp-action="Solicitar" asp-route-id="@Model.Id"
+               class="btn btn-rosa btn-bloco btn-grande">Quero adotar @Model.Nome</a>
+        }
+        else
+        {
+            <div class="caixa-info">
+                @if (Model.Status == StatusAnimal.Adotado)
+                {
+                    <strong>@Model.Nome já encontrou um lar! 🏠</strong>
+                    <p>Confira outros animais que também estão esperando por uma família.</p>
+                }
+                else
+                {
+                    <strong>@Model.Nome não está recebendo novas solicitações agora.</strong>
+                    <p>O animal está @Model.Status.Rotulo().ToLower(). Veja outros amigos disponíveis.</p>
+                }
+
+                <a asp-controller="Animais" asp-action="Index" class="btn btn-roxo">Ver animais disponíveis</a>
+            </div>
+        }
+
+        @if (Context.EhAdministrador())
+        {
+            <p class="detalhe__admin">
+                <a asp-controller="Administrador" asp-action="EditarAnimal" asp-route-id="@Model.Id">
+                    ✎ Editar este animal no painel
+                </a>
+            </p>
+        }
+    </div>
+</section>

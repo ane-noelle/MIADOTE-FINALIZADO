@@ -1,0 +1,22 @@
+@model ErrorViewModel
+
+@{
+    ViewData["Title"] = "Erro";
+}
+
+<div class="container container--estreito">
+    <div class="vazio vazio--grande">
+        <span class="vazio__icone" aria-hidden="true">😿</span>
+        <h1>Ocorreu um erro</h1>
+        <p>Algo inesperado aconteceu ao processar sua solicitação. Tente novamente em instantes.</p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="texto-pequeno">Código da requisição: <code>@Model.RequestId</code></p>
+        }
+
+        <div class="formulario__acoes formulario__acoes--centro">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-roxo btn-grande">Ir para o início</a>
+        </div>
+    </div>
+</div>

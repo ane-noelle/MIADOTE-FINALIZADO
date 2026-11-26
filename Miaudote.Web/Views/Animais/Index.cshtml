@@ -1,0 +1,57 @@
+@model AnimaisIndexViewModel
+
+@{
+    ViewData["Title"] = "Animais para adoção";
+}
+
+<div class="container">
+    <header class="pagina-titulo">
+        <h1>Animais disponíveis para adoção</h1>
+        <p>
+            Conheça os cães e gatos cadastrados no MIAUDOTE. Use os filtros para
+            encontrar o companheiro ideal.
+        </p>
+    </header>
+
+    <partial name="_FiltroAnimais" model="Model.Filtro" />
+
+    <p class="resultado" role="status" aria-live="polite">
+        @if (Model.Total == 0)
+        {
+            <text>Nenhum animal encontrado.</text>
+        }
+        else if (Model.Total == 1)
+        {
+            <text>1 animal encontrado.</text>
+        }
+        else
+        {
+            <text>@Model.Total animais encontrados.</text>
+        }
+    </p>
+
+    @if (Model.Animais.Count == 0)
+    {
+        <div class="vazio">
+            <span class="vazio__icone" aria-hidden="true">🔍</span>
+            <h3>Nenhum animal com esses filtros</h3>
+            <p>Tente buscar por outra cidade, espécie ou porte.</p>
+
+            @if (Model.TemFiltro)
+            {
+                <a asp-action="Index" class="btn btn-roxo">Limpar filtros</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="pets-grade">
+            @foreach (var animal in Model.Animais)
+            {
+                <partial name="_CartaoAnimal" model="animal" />
+            }
+        </div>
+
+        <partial name="_Paginacao" model="Model.Paginacao" />
+    }
+</div>

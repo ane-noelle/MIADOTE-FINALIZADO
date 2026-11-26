@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Como Funciona";
+}
+
+<div class="container">
+    <section class="intro">
+        <div class="intro__texto">
+            <h1 class="titulo-duplo">
+                Um novo lar para eles,<br />
+                <span>um novo começo para você</span>
+            </h1>
+
+            <p>
+                O MIAUDOTE torna a adoção simples, segura e cheia de amor. Veja como é fácil
+                encontrar o seu novo melhor amigo.
+            </p>
+        </div>
+
+        <div class="intro__imagem">
+            <img src="~/imagens/comofunciona.jpg" alt="Cachorro e gato deitados juntos" />
+        </div>
+    </section>
+
+    <ol class="passos">
+        <li class="passo passo--rosa">
+            <span class="passo__numero">1</span>
+            <span class="passo__icone" aria-hidden="true">🔍</span>
+            <h2>Encontre seu pet</h2>
+            <p>Explore os animais disponíveis e encontre aquele que combina com você.</p>
+        </li>
+
+        <li class="passo passo--roxo">
+            <span class="passo__numero">2</span>
+            <span class="passo__icone" aria-hidden="true">📝</span>
+            <h2>Preencha a solicitação</h2>
+            <p>Informe seus dados e conte por que deseja adotar o animal.</p>
+        </li>
+
+        <li class="passo passo--verde">
+            <span class="passo__numero">3</span>
+            <span class="passo__icone" aria-hidden="true">✉</span>
+            <h2>Receba a resposta por e-mail</h2>
+            <p>A equipe responsável analisa sua solicitação e envia a resposta para o e-mail informado.</p>
+        </li>
+
+        <li class="passo passo--rosa">
+            <span class="passo__numero">4</span>
+            <span class="passo__icone" aria-hidden="true">🏠</span>
+            <h2>Continue com a equipe</h2>
+            <p>As próximas etapas da adoção são combinadas diretamente com a equipe por e-mail.</p>
+        </li>
+    </ol>
+
+    <section class="faixa-final faixa-final--rosa">
+        <h2>Adotar é transformar vidas!</h2>
+        <p>Você pode mudar a vida de um animal e receber um novo companheiro.</p>
+
+        <div class="faixa-final__botoes">
+            <a asp-controller="Animais" asp-action="Index" class="btn btn-rosa btn-grande">♡ Ver animais disponíveis</a>
+        </div>
+    </section>
+</div>

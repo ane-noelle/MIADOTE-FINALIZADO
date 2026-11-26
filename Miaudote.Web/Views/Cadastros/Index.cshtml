@@ -1,0 +1,79 @@
+@model CadastrosViewModel
+
+@{
+    ViewData["Title"] = "Cadastros";
+    Layout = "_AdminLayout";
+}
+
+<header class="admin-titulo">
+    <div>
+        <h1>Cadastros auxiliares</h1>
+        <p>
+            Estas listas alimentam os formulários e os filtros do site. Itens
+            <strong>inativos</strong> deixam de aparecer para novos cadastros, mas os animais
+            que já os usam não são afetados.
+        </p>
+    </div>
+</header>
+
+@* ============ ESPÉCIES ============ *@
+<section class="painel" id="especie">
+    <header class="painel__cabecalho">
+        <h2>🐶 Espécies <small>(@Model.Especies.Count)</small></h2>
+    </header>
+
+    <form asp-action="Salvar" method="post" class="cadastro-novo">
+        <input type="hidden" name="tipo" value="especie" />
+        <input type="hidden" name="id" value="0" />
+        <input type="text" name="nome" maxlength="50" placeholder="Nova espécie (ex.: Coelho)" required
+               aria-label="Nome da nova espécie" />
+        <button type="submit" class="btn btn-roxo">+ Adicionar</button>
+    </form>
+
+    @foreach (var item in Model.Especies)
+    {
+        <partial name="_LinhaCadastro" model="@(("especie", item))" />
+    }
+</section>
+
+@* ============ CIDADES ============ *@
+<section class="painel" id="cidade">
+    <header class="painel__cabecalho">
+        <h2>📍 Cidades <small>(@Model.Cidades.Count)</small></h2>
+    </header>
+
+    <form asp-action="Salvar" method="post" class="cadastro-novo">
+        <input type="hidden" name="tipo" value="cidade" />
+        <input type="hidden" name="id" value="0" />
+        <input type="text" name="nome" maxlength="100" placeholder="Nova cidade" required
+               aria-label="Nome da nova cidade" />
+        <input type="text" name="uf" maxlength="2" placeholder="UF" required class="campo-uf"
+               aria-label="UF da nova cidade" style="text-transform:uppercase" />
+        <button type="submit" class="btn btn-roxo">+ Adicionar</button>
+    </form>
+
+    @foreach (var item in Model.Cidades)
+    {
+        <partial name="_LinhaCadastro" model="@(("cidade", item))" />
+    }
+</section>
+
+@* ============ TEMPERAMENTOS ============ *@
+<section class="painel" id="temperamento">
+    <header class="painel__cabecalho">
+        <h2>💛 Temperamentos <small>(@Model.Temperamentos.Count)</small></h2>
+    </header>
+
+    <form asp-action="Salvar" method="post" class="cadastro-novo">
+        <input type="hidden" name="tipo" value="temperamento" />
+        <input type="hidden" name="id" value="0" />
+        <input type="text" name="nome" maxlength="60" placeholder="Novo temperamento (ex.: Tímido)" required
+               aria-label="Nome do novo temperamento" />
+        <button type="submit" class="btn btn-roxo">+ Adicionar</button>
+    </form>
+
+    @foreach (var item in Model.Temperamentos)
+    {
+        <partial name="_LinhaCadastro" model="@(("temperamento", item))" />
+    }
+</section>
